@@ -26,7 +26,7 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         ('cliente', 'Cliente'),
         ('agente', 'Agente de Soporte'),
         ('admin', 'Administrador'),
-        ('superUser', 'Super Usuario')
+        ('superuser', 'Super Usuario')
     ]
     
     GRUPO_CHOICES = [

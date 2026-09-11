@@ -6,7 +6,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 class UsuarioMiniSerializer(serializers.ModelSerializer):
     class Meta:
         model=Usuario
-        fields=['id_usuario','usuario_seccion','nombre', 'correo', 'rol']
+        fields=['id_usuario','usuario_seccion','nombre', 'correo', 'rol', 'grupo']
         
 class RespuestaTicketSerializer(serializers.ModelSerializer):
     usuario_detalle = UsuarioMiniSerializer(source='usuario', read_only=True)
@@ -84,7 +84,7 @@ class RegistroSerializer(serializers.ModelSerializer):
         model=Usuario
         fields = ['id_usuario', 'nombre', 'correo', 'usuario_seccion', 'password', 'rol', 'grupo']
         extra_kwargs = {
-            'rol': {'required': False, 'default': 'cliente'},
+            'rol': {'required': False, 'default': 'agente'},
             'usuario_seccion': {'required': False, 'allow_null': True, 'allow_blank': True}
         }
     
@@ -131,3 +131,57 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         data['id_usuario'] = self.user.id_usuario
         return data
+    
+# serializers_2.py
+
+class ConfigPerfilSerializer(serializers.ModelSerializer):
+    clave = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    
+    class Meta:
+        model = Usuario
+        fields = ['id_usuario', 'usuario_seccion', 'nombre', 'clave', 'correo', 'usuario_seccion', 'rol', 'grupo', 'is_active']
+        extra_kwargs = {
+            'usuario_seccion': {'required': False, 'allow_blank': True},
+            'nombre': {'required': False},
+            'correo': {'required': False},
+        }
+    
+    def validate(self, attrs):
+        request = self.context.get('request')
+        if not request or not hasattr(request, 'user'):
+            return attrs
+
+        request_user = request.user
+        es_superuser = getattr(request_user, 'rol', None) == 'superuser' or request_user.is_superuser
+        es_admin = getattr(request_user, 'rol', None) == 'admin'
+
+        # Si no es ni superuser ni admin, no puede modificar campos protegidos
+        if not (es_superuser or es_admin):
+            attrs.pop('rol', None)
+            attrs.pop('grupo', None)
+            attrs.pop('is_active', None)
+            return attrs
+
+        # Si es Admin (pero no superuser)
+        if es_admin and not es_superuser:
+            nuevo_rol = attrs.get('rol')
+            nuevo_grupo = attrs.get('grupo')
+
+            # Un admin no puede asignar el rol de superuser
+            if nuevo_rol == 'superuser':
+                raise serializers.ValidationError({'rol': 'Un administrador no puede asignar el rol de Superusuario.'})
+
+            # Un admin solo puede mantener/asignar usuarios dentro de su mismo grupo
+            if nuevo_grupo and nuevo_grupo != request_user.grupo:
+                raise serializers.ValidationError({'grupo': 'Solo puedes gestionar usuarios dentro de tu mismo grupo.'})
+
+        return attrs
+    
+    def update(self, instance, validated_data):
+        clave = validated_data.pop('clave', None)
+        if clave:
+            instance.set_password(clave)
+
+        return super().update(instance, validated_data)
+    
+    

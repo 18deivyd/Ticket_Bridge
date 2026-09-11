@@ -47,6 +47,7 @@ INSTALLED_APPS = [
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ('rest_framework_simplejwt.authentication.JWTAuthentication', 'rest_framework.authentication.SessionAuthentication'),
+    'DEFAULT_PAGINATION_CLASSES': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 15,
 }
 
@@ -169,3 +170,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 SMTP_SERVER = 'mail.grupoloscar.net'
 SMTP_PORT = 465
+
+AZURE_CLIENT_ID = os.getenv('AZURE_CLIENT_ID', 'tu-client-id')
+AZURE_CLIENT_SECRET = os.getenv('AZURE_CLIENT_SECRET', 'tu-client-secret')
+AZURE_TENANT_ID = os.getenv('AZURE_TENANT_ID', 'common')

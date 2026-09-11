@@ -4,7 +4,7 @@ from .models import Usuario, Ticket
 
 @admin.register(Usuario)
 class UsuarioAdmin(admin.ModelAdmin):
-    list_display=('id_usuario', 'usuario_seccion','nombre','rol','activo')
+    list_display=('id_usuario', 'usuario_seccion','nombre','rol','activo', 'grupo')
     list_filter=('rol','is_staff')
     search_fields=('usuario_seccion', 'nombre')
     
