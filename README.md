@@ -1,3 +1,5 @@
+![Demo de la aplicación](Sistema_Helpdesk.gif)
+
 # 🎫 TicketBridge
 
 **TicketBridge** es un sistema integral de gestión de soporte técnico e incidencias IT (Helpdesk) construido con Django y Next.js. La plataforma permite canalizar solicitudes a través de correo electrónico (vía IMAP/SMTP) e interfaz web, permitiendo a los agentes responder, categorizar, asignar prioridades y dejar notas internas de forma eficiente.
