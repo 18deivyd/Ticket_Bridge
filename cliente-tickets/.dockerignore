@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+.next
+out
+certificates
+.env*
+!.env.local.example
+*.pem
+*.key
+*.crt
+README.md
+AGENTS.md
+CLAUDE.md
+Dockerfile
+.dockerignore
