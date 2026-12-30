@@ -41,9 +41,9 @@ export default function LoginPage() {
                 }
             }
 
-            if (data.id_usuario){
+            if (idUsuario) {
                 localStorage.setItem('id_usuario', String(idUsuario));
-            } 
+            }
             router.push('/dashboard');
         } catch (err) {
             setError(err.message);

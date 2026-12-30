@@ -24,7 +24,6 @@ export default function TicketDetailPage({ params }) {
     const vistaActual = searchParams.get('vista') || 'sin_resolver';
 
     const fetchData = useCallback(async () => {
-        setLoading(true);
         try {
             const ticketData = await getTicketById(ticketId);
 
@@ -54,7 +53,10 @@ export default function TicketDetailPage({ params }) {
     }, [ticketId, router]);
 
     useEffect(() => {
-        fetchData();
+        const timer = setTimeout(() => {
+            void fetchData();
+        }, 0);
+        return () => clearTimeout(timer);
     }, [fetchData]);
 
     const agentesElegibles = useMemo(() => {

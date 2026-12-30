@@ -12,7 +12,26 @@ export function useTickets() {
     const [usuarios, setUsuarios] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [idUsuarioLogeado, setIdUsuarioLogeado] = useState(null);
+    const [idUsuarioLogeado] = useState(() => {
+        if (typeof window === 'undefined') return null;
+        let idGuardado = localStorage.getItem('id_usuario');
+        if (!idGuardado) {
+            const jwtToken = localStorage.getItem('token') || localStorage.getItem('access_token');
+            if (jwtToken) {
+                try {
+                    const base64Payload = jwtToken.split('.')[1];
+                    const decodedPayload = JSON.parse(atob(base64Payload.replace(/-/g, '+').replace(/_/g, '/')));
+                    idGuardado = decodedPayload.user_id || decodedPayload.id_usuario || decodedPayload.sub;
+                    if (idGuardado) {
+                        localStorage.setItem('id_usuario', String(idGuardado));
+                    }
+                } catch (err) {
+                    console.error('Error al decodificar JWT en useTickets:', err);
+                }
+            }
+        }
+        return idGuardado ? parseInt(idGuardado, 10) : null;
+    });
 
     // Estados para filtros
     const [filtroVista, setFiltroVista] = useState('sin_resolver');
@@ -57,50 +76,32 @@ export function useTickets() {
 
     // Setup inicial e intervalo de refresco
     useEffect(() => {
-        fetchUserTickets();
-        fetchUsuariosList();
-        
-        triggerImapSync().then((res) => {
-            if (res && res.nuevos_tickets > 0) {
-                fetchUserTickets();
-            }
-        });
+        const initTimer = setTimeout(() => {
+            void fetchUserTickets();
+            void fetchUsuariosList();
 
-        let idGuardado = localStorage.getItem('id_usuario');
-
-        if (!idGuardado) {
-            const jwtToken = localStorage.getItem('token') || localStorage.getItem('access_token');
-            if (jwtToken) {
-                try {
-                    const base64Payload = jwtToken.split('.')[1];
-                    const decodedPayload = JSON.parse(atob(base64Payload.replace(/-/g, '+').replace(/_/g, '/')));
-                    idGuardado = decodedPayload.user_id || decodedPayload.id_usuario || decodedPayload.sub;
-
-                    if (idGuardado) {
-                        localStorage.setItem('id_usuario', String(idGuardado));
-                    }
-                } catch (err) {
-                    console.error('Error al decodificar JWT en useTickets:', err);
+            triggerImapSync().then((res) => {
+                if (res && res.nuevos_tickets > 0) {
+                    void fetchUserTickets();
                 }
-            }
-        }
-
-        if (idGuardado) {
-            setIdUsuarioLogeado(parseInt(idGuardado, 10));
-        }
+            });
+        }, 0);
 
         const INTERVALO_MS = 30000;
 
-        // Intervalo de actualización cada 60 segundos
+        // Intervalo de actualización cada 30 segundos
         const intervalId = setInterval(async () => {
             await fetchUserTickets();
             const res = await triggerImapSync();
             if (res && res.nuevos_tickets > 0) {
-                fetchUserTickets();
+                void fetchUserTickets();
             }
         }, INTERVALO_MS);
 
-        return () => clearInterval(intervalId);
+        return () => {
+            clearTimeout(initTimer);
+            clearInterval(intervalId);
+        };
     }, [fetchUserTickets, fetchUsuariosList]);
 
     // Mutación de Tickets
@@ -198,7 +199,7 @@ export function useTickets() {
 
                     // Se valida si el usuario pertenece al grupo del ticket o al grupo de cualquiera de los usuarios participantes
                     const perteneceMismoGrupo = Boolean(
-                        !grupoActual && (
+                        grupoActual && (
                             grupoTicket === grupoActual ||
                             grupoCreador === grupoActual ||
                             grupoAsignado === grupoActual ||
@@ -207,8 +208,8 @@ export function useTickets() {
                     );
 
                     // Permite visibilidad si es involucrado directo o si comparte grupo
-                    if (!esCreador && !esAsignado && !esColaborador && !perteneceMismoGrupo && perteneceMismoGrupo) {
-                            return false;
+                    if (!esCreador && !esAsignado && !esColaborador && !perteneceMismoGrupo) {
+                        return false;
                     }
                 }
 

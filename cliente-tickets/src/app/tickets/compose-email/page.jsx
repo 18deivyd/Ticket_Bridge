@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import NavDashboard from '../../components/NavDashboard';
 import { useTickets } from '../../../hooks/useTickets';
-import { createTicket, createUser } from '../../../lib/api';
+import { createTicket } from '../../../lib/api';
 
 import { 
     FaBold, FaItalic, FaUnderline, FaListUl, FaListOl, FaPaperclip, FaStrikethrough, FaImage, FaTable, FaCode 
@@ -43,7 +43,7 @@ export default function RedactarCorreoPage() {
     }, [usuarios, busquedaContacto]);
 
     const [formData, setFormData] = useState({
-        de: 'Soporte',
+        de: '',
         contacto: '',
         cc: '',
         bcc: '',
@@ -68,14 +68,7 @@ export default function RedactarCorreoPage() {
         });
     }, [usuarios, idUsuarioLogeado]);
 
-    useEffect(() => {
-        if (usuarioLogeado) {
-            setFormData(prev => ({ 
-                ...prev, 
-                de: usuarioLogeado.id_usuario || usuarioLogeado.id
-            }));
-        }
-    }, [usuarioLogeado]);
+    const deSeleccionado = formData.de || usuarioLogeado?.id_usuario || usuarioLogeado?.id || '';
 
     // Cerrar lista flotante al hacer clic fuera
     useEffect(() => {
@@ -212,7 +205,7 @@ export default function RedactarCorreoPage() {
                             <label className='block font-medium mb-1 text-xs'>De</label>
                             <select
                                 name='de'
-                                value={formData.de}
+                                value={deSeleccionado}
                                 onChange={handleChange}
                                 className='w-full p-2.5 border border-gray-300 rounded-md bg-white focus:ring-1 focus:ring-blue-500 focus:outline-none text-xs'>
                                 {usuarioLogeado ? (

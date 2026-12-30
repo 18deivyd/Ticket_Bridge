@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-// 1. IMPORTAR EYE Y EYEOFF
+import React, { useState, useEffect } from 'react';
 import { User, Lock, Mail, Shield, Building, UserCheck, CheckCircle, AlertCircle, Save, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { getPerfil, updatePerfil, getUsuarios, deleteUsuario } from '../../lib/api';
 import { useTickets } from '../../hooks/useTickets';
 import NavDashboard from '../components/NavDashboard';
-import TicketSidebar from '../components/Sidebar';
 import Sidebar from '../components/Sidebar';
-import { act } from 'react';
 
 export default function PerfilConfigPage() {
     const {filtroVista, setFiltroVista, totalSinResolver ,logout} = useTickets();

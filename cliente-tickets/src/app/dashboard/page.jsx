@@ -3,14 +3,11 @@
 import Link from 'next/link';
 import NavDashboard from '../components/NavDashboard';
 import { useTickets } from '../../hooks/useTickets';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { useSearchParams } from 'next/navigation';
-import { getTickets, getUsuarios } from '../../lib/api'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
-
-export default function DashboardPage() {
+function DashboardContent() {
     const {
         tickets, totalSinResolver, usuarios, loading, error, 
         filtroVista, setFiltroVista, 
@@ -32,21 +29,27 @@ export default function DashboardPage() {
         if (vistaParam) {
             setFiltroVista(vistaParam);
         }
-    }, [vistaParam])
+    }, [vistaParam, setFiltroVista]);
 
-    const [paginaActual, setPaginaActual] = useState(1);
+    const filtroKey = `${filtroVista}|${busqueda}|${agenteFiltro}|${filtroFecha}|${orden}`;
+    const [paginacion, setPaginacion] = useState({ key: filtroKey, pagina: 1 });
+    const paginaActual = paginacion.key === filtroKey ? paginacion.pagina : 1;
+    const setPaginaActual = (updater) => {
+        setPaginacion((prev) => {
+            const current = prev.key === filtroKey ? prev.pagina : 1;
+            const next = typeof updater === 'function' ? updater(current) : updater;
+            return { key: filtroKey, pagina: next };
+        });
+    };
+
     const ticketsPorPagina = 5;
     const getInicial = (nombre) => nombre ? nombre.charAt(0).toUpperCase() : 'U';
-
-    useEffect(() => {
-        setPaginaActual(1);
-    }, [filtroVista, busqueda,agenteFiltro,filtroFecha, orden]);
 
     const indiceUltimoItem = paginaActual * ticketsPorPagina;
     const indicePrimerItem = indiceUltimoItem - ticketsPorPagina;
     const ticketsPaginados = tickets.slice(indicePrimerItem, indiceUltimoItem);
 
-    const totalPaginas = Math.ceil(tickets.length / ticketsPorPagina);
+    const totalPaginas = Math.max(1, Math.ceil(tickets.length / ticketsPorPagina));
 
     const formatearFechaHora = (fechaString) => {
         if (!fechaString) return 'Fecha no disponible';
@@ -322,5 +325,13 @@ export default function DashboardPage() {
                 </aside>
             </div>
         </div>
+    );
+}
+
+export default function DashboardPage() {
+    return (
+        <Suspense fallback={<div className='p-8 text-center text-slate-600'>Cargando panel...</div>}>
+            <DashboardContent />
+        </Suspense>
     );
 }

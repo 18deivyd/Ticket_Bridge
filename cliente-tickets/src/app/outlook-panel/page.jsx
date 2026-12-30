@@ -1,5 +1,8 @@
 'use client';
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export default function OutlookPanel() {
     const [userEmail, setUserEmail] = useState("");
@@ -9,6 +12,40 @@ export default function OutlookPanel() {
     const [activeTab, setActiveTab] = useState("crear"); // "crear" | "dashboard" | "analitica"
     const [userTickets, setUserTickets] = useState([]);
     const [analytics, setAnalytics] = useState(null);
+
+    const fetchDashboardData = useCallback(async (email) => {
+        try {
+            const resTickets = await fetch(`${API_BASE_URL}/api/v1/tickets/my-tickets/?email=${encodeURIComponent(email)}`);
+            const dataTickets = await resTickets.json();
+            setUserTickets(dataTickets);
+
+            // Cargar analítica personal
+            const resAnalytics = await fetch(`${API_BASE_URL}/api/v1/tickets/my-analytics/?email=${encodeURIComponent(email)}`);
+            const dataAnalytics = await resAnalytics.json();
+            setAnalytics(dataAnalytics);
+        } catch (error) {
+            console.error("Error al obtener datos del dashboard:", error);
+        }
+    }, []);
+
+    const verificarUsuarioYCargarDatos = useCallback(async (email) => {
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/v1/outlook/user-check/?email=${encodeURIComponent(email)}`);
+            if (res.ok) {
+                const data = await res.json();
+                setIsRegistered(data.is_registered);
+                
+                if (data.is_registered) {
+                    // Cargar tickets del usuario y métricas
+                    fetchDashboardData(email);
+                }
+            }
+        } catch (error) {
+            console.error("Error al validar usuario:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [fetchDashboardData]);
 
     useEffect(() => {
         const script = document.createElement('script');
@@ -33,41 +70,7 @@ export default function OutlookPanel() {
             });
         };
         document.head.appendChild(script);
-    }, []);
-
-    const verificarUsuarioYCargarDatos = async (email) => {
-        try {
-            const res = await fetch(`http://pc134.ad.grupoloscar.net:3000/api/v1/outlook/user-check/?email=${encodeURIComponent(email)}`);
-            if (res.ok) {
-                const data = await res.json();
-                setIsRegistered(data.is_registered);
-                
-                if (data.is_registered) {
-                    // Cargar tickets del usuario y métricas
-                    fetchDashboardData(email);
-                }
-            }
-        } catch (error) {
-            console.error("Error al validar usuario:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const fetchDashboardData = async (email) => {
-        try {
-            const resTickets = await fetch(`http://pc134.ad.grupoloscar.net:3000/api/v1/tickets/my-tickets/?email=${encodeURIComponent(email)}`);
-            const dataTickets = await resTickets.json();
-            setUserTickets(dataTickets);
-
-            // Cargar analítica personal
-            const resAnalytics = await fetch(`http://pc134.ad.grupoloscar.net:3000/api/v1/tickets/my-analytics/?email=${encodeURIComponent(email)}`);
-            const dataAnalytics = await resAnalytics.json();
-            setAnalytics(dataAnalytics);
-        } catch (error) {
-            console.error("Error al obtener datos del dashboard:", error);
-        }
-    };
+    }, [verificarUsuarioYCargarDatos]);
 
     const handleCrearTicket = async () => {
         try {
@@ -77,7 +80,7 @@ export default function OutlookPanel() {
                 creado_por: userEmail,
                 message_id: emailData.messageId
             };
-            const res = await fetch("http://pc134.ad.grupoloscar.net:3000/api/v1/tickets/create/", {
+            const res = await fetch(`${API_BASE_URL}/api/v1/tickets/create/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
@@ -98,7 +101,7 @@ export default function OutlookPanel() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
                 <h3 style={{ margin: 0 }}>Gestión de Tickets</h3>
                 <a 
-                    href="http://pc134.ad.grupoloscar.net:3000/login" 
+                    href={`${APP_BASE_URL}/login`} 
                     target="_blank" 
                     rel="noreferrer"
                     style={{ fontSize: 11, color: '#0078d4', fontWeight: 'bold' }}
@@ -108,7 +111,7 @@ export default function OutlookPanel() {
             </div>
 
             {/* Menú de Navegación del Taskpane */}
-            <div style={{ display: 'flex', gap: 5, marginBottom: 15, borderBottom: '1px solid #ccc', pb: 5 }}>
+            <div style={{ display: 'flex', gap: 5, marginBottom: 15, borderBottom: '1px solid #ccc', paddingBottom: 5 }}>
                 <button onClick={() => setActiveTab("crear")} style={{ fontWeight: activeTab === "crear" ? "bold" : "normal" }}>Crear</button>
                 {isRegistered && (
                     <>
