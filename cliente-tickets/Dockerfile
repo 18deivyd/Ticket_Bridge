@@ -4,7 +4,14 @@ FROM node:22-alpine AS deps
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci \
+      --prefer-offline \
+      --maxsockets=2 \
+      --fetch-retries=6 \
+      --fetch-retry-mintimeout=5000 \
+      --fetch-retry-maxtimeout=60000 \
+      --fetch-timeout=180000
 
 
 FROM node:22-alpine AS builder

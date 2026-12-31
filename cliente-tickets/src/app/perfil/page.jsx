@@ -232,7 +232,7 @@ export default function PerfilConfigPage() {
                                                 value={formData.nombre}
                                                 onChange={handleChange}
                                                 required
-                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'/>
+                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'/>
                                         </div>
                                     </div>
 
@@ -246,7 +246,7 @@ export default function PerfilConfigPage() {
                                                 value={formData.usuario_seccion}
                                                 onChange={handleChange}
                                                 required
-                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'/>
+                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'/>
                                         </div>
                                     </div>
 
@@ -259,7 +259,7 @@ export default function PerfilConfigPage() {
                                                 name='correo'
                                                 value={formData.correo}
                                                 onChange={handleChange}
-                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'/>
+                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'/>
                                         </div>
                                     </div>
 
@@ -275,7 +275,7 @@ export default function PerfilConfigPage() {
                                                 onChange={handleChange}
                                                 placeholder=""
                                                 autoComplete='new-password'
-                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-9 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'
+                                                className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-9 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
                                             />
                                             <button
                                                 type="button"
@@ -310,7 +310,7 @@ export default function PerfilConfigPage() {
                                                         name='rol'
                                                         value={formData.rol}
                                                         onChange={handleChange}
-                                                        className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'>
+                                                        className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'>
                                                         <option value='agente'>Agente</option>
                                                         <option value='admin'>Administrador</option>
                                                         <option value='superuser'>SuperUsuario</option>
@@ -327,7 +327,7 @@ export default function PerfilConfigPage() {
                                                         name='grupo'
                                                         value={formData.grupo}
                                                         onChange={handleChange}
-                                                        className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500'>
+                                                        className='w-full bg-slate-50 border border-gray-200 rounded pl-8 pr-3 py-1.5 text-xs text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500'>
                                                         <option value='contabilidad'>Contabilidad</option>
                                                         <option value='davan_eleconstruc'>Davan y Eleconstruc</option>
                                                         <option value='gestion_humana'>Gestión Humana</option>
